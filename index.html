@@ -1,0 +1,388 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#050d18">
+    <title>STRATOS | Weather Intelligence</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+<div class="app-shell">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+        <a href="#" class="brand">
+            <span class="brand-symbol">S</span>
+            <span>
+                <strong>STRATOS</strong>
+                <small>WEATHER INTELLIGENCE</small>
+            </span>
+        </a>
+
+        <div class="side-label">WORKSPACE</div>
+
+        <nav class="side-nav">
+            <a href="#overview" class="nav-link active" data-section="overview">
+                <span class="nav-icon">◫</span>
+                <span>Overview</span>
+            </a>
+            <a href="#map-section" class="nav-link" data-section="map-section">
+                <span class="nav-icon">◎</span>
+                <span>Interactive Map</span>
+            </a>
+            <a href="#radar-section" class="nav-link" data-section="radar-section">
+                <span class="nav-icon">◉</span>
+                <span>Radar Monitor</span>
+            </a>
+            <a href="#forecast-section" class="nav-link" data-section="forecast-section">
+                <span class="nav-icon">▤</span>
+                <span>Forecast</span>
+            </a>
+            <a href="#analytics-section" class="nav-link" data-section="analytics-section">
+                <span class="nav-icon">⌁</span>
+                <span>Analytics</span>
+            </a>
+        </nav>
+
+        <div class="side-label history-label">RECENT LOCATIONS</div>
+        <div class="history-list" id="historyList">
+            <p class="empty-history">Your searches will appear here.</p>
+        </div>
+
+        <div class="sidebar-bottom">
+            <div class="system-card">
+                <span class="online-dot"></span>
+                <div>
+                    <strong>Systems operational</strong>
+                    <small>Weather services connected</small>
+                </div>
+            </div>
+            <div class="sidebar-footer">
+                <span>STRATOS v1.0</span>
+                <span>© 2026</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content" id="overview">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+            <div class="mobile-brand">
+                <span class="brand-symbol">S</span>
+                <strong>STRATOS</strong>
+            </div>
+
+            <button class="mobile-menu" id="mobileMenu" aria-label="Toggle navigation">
+                ☰
+            </button>
+
+            <div class="breadcrumb">
+                <span>Workspace</span>
+                <span class="breadcrumb-separator">/</span>
+                <strong>Weather Overview</strong>
+            </div>
+
+            <div class="topbar-right">
+                <div class="live-indicator">
+                    <span class="online-dot"></span>
+                    LIVE DATA
+                </div>
+                <div class="topbar-date" id="currentDate">--</div>
+            </div>
+        </header>
+
+        <!-- PAGE INTRO -->
+        <section class="page-heading">
+            <div>
+                <div class="eyebrow">
+                    <span class="eyebrow-line"></span>
+                    ATMOSPHERIC MONITORING SYSTEM
+                </div>
+                <h1>Weather <span>Intelligence</span></h1>
+                <p>Monitor atmospheric conditions and explore real-time weather insights.</p>
+            </div>
+
+            <button class="refresh-button" id="refreshButton">
+                <span>↻</span> Refresh data
+            </button>
+        </section>
+
+        <!-- SEARCH -->
+        <section class="search-section">
+            <div class="search-box">
+                <span class="search-icon">⌕</span>
+                <input
+                    type="text"
+                    id="cityInput"
+                    placeholder="Search city, region or country..."
+                    autocomplete="off"
+                    aria-label="Search city"
+                >
+                <button id="searchButton">Search <span>→</span></button>
+            </div>
+            <p class="search-hint">Search any city to explore its current atmospheric conditions.</p>
+        </section>
+
+        <!-- LOADING / ERROR -->
+        <div class="status-message" id="statusMessage" role="status" aria-live="polite">
+            <div class="spinner"></div>
+            <span>Retrieving atmospheric data...</span>
+        </div>
+
+        <div class="error-message" id="errorMessage" role="alert"></div>
+
+        <!-- WEATHER OVERVIEW -->
+        <section class="dashboard-grid">
+
+            <!-- CENTRAL MAP -->
+            <article class="panel map-panel" id="map-section">
+                <div class="panel-heading">
+                    <div>
+                        <div class="panel-kicker">01 / GEOSPATIAL MONITORING</div>
+                        <h2>Interactive Weather Map</h2>
+                    </div>
+                    <div class="map-status">
+                        <span class="online-dot"></span>
+                        MAP ACTIVE
+                    </div>
+                </div>
+
+                <div class="map-wrapper">
+                    <div id="weatherMap"></div>
+
+                    <div class="map-overlay-label">
+                        <span class="map-crosshair">⌖</span>
+                        <span id="mapLocation">LOCATION PENDING</span>
+                    </div>
+
+                    <div class="map-coordinate" id="coordinates">
+                        LAT -- / LNG --
+                    </div>
+
+                    <div class="map-controls">
+                        <button id="zoomIn" aria-label="Zoom in">+</button>
+                        <button id="zoomOut" aria-label="Zoom out">−</button>
+                        <button id="resetMap" aria-label="Reset map">⌖</button>
+                    </div>
+
+                    <div class="map-legend">
+                        <span>MAP LAYERS</span>
+                        <div><i class="legend-dot cyan"></i> Location</div>
+                        <div><i class="legend-dot lime"></i> Radar effect</div>
+                    </div>
+                </div>
+
+                <div class="map-footer">
+                    <span><span class="online-dot"></span> OpenStreetMap · Interactive map</span>
+                    <span id="mapCoordinates">Awaiting location data</span>
+                </div>
+            </article>
+
+            <!-- CURRENT WEATHER -->
+            <article class="panel current-panel">
+                <div class="panel-heading">
+                    <div>
+                        <div class="panel-kicker">02 / LIVE CONDITIONS</div>
+                        <h2>Current Atmosphere</h2>
+                    </div>
+                    <span class="live-tag">LIVE</span>
+                </div>
+
+                <div class="current-location">
+                    <div>
+                        <h3 id="cityName">Karachi</h3>
+                        <p id="countryName">Loading location...</p>
+                    </div>
+                    <span class="location-icon">⌖</span>
+                </div>
+
+                <div class="temperature-area">
+                    <div class="weather-illustration" id="weatherIcon">☀</div>
+                    <div class="temperature-content">
+                        <div class="temperature" id="temperature">--<sup>°C</sup></div>
+                        <div class="weather-description" id="weatherDescription">Waiting for data</div>
+                        <div class="feels-like" id="feelsLike">Feels like --°</div>
+                    </div>
+                </div>
+
+                <div class="condition-strip">
+                    <span id="dayStatus">DAY / NIGHT --</span>
+                    <span id="weatherCode">WEATHER CODE --</span>
+                </div>
+
+                <div class="metric-grid">
+                    <div class="metric-card">
+                        <div class="metric-top">
+                            <span>Humidity</span>
+                            <span class="metric-icon">◌</span>
+                        </div>
+                        <strong id="humidity">--<small>%</small></strong>
+                        <div class="metric-track"><span id="humidityBar"></span></div>
+                        <small class="metric-description">Relative humidity</small>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-top">
+                            <span>Wind speed</span>
+                            <span class="metric-icon">⌁</span>
+                        </div>
+                        <strong id="wind">--<small> km/h</small></strong>
+                        <div class="metric-track"><span id="windBar"></span></div>
+                        <small class="metric-description" id="windDirection">Wind direction --</small>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-top">
+                            <span>Pressure</span>
+                            <span class="metric-icon">◉</span>
+                        </div>
+                        <strong id="pressure">--<small> hPa</small></strong>
+                        <div class="metric-track"><span id="pressureBar"></span></div>
+                        <small class="metric-description">Mean sea-level pressure</small>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-top">
+                            <span>Cloud cover</span>
+                            <span class="metric-icon">☁</span>
+                        </div>
+                        <strong id="cloudCover">--<small>%</small></strong>
+                        <div class="metric-track"><span id="cloudBar"></span></div>
+                        <small class="metric-description">Sky coverage</small>
+                    </div>
+                </div>
+            </article>
+        </section>
+
+        <!-- RADAR AND INTELLIGENCE -->
+        <section class="lower-grid" id="radar-section">
+
+            <article class="panel radar-panel">
+                <div class="panel-heading">
+                    <div>
+                        <div class="panel-kicker">03 / ATMOSPHERIC VISUALIZATION</div>
+                        <h2>Radar Monitor</h2>
+                    </div>
+                    <span class="radar-status"><i></i> SIMULATED VIEW</span>
+                </div>
+
+                <div class="radar-stage">
+                    <div class="radar-grid">
+                        <div class="radar-ring ring-one"></div>
+                        <div class="radar-ring ring-two"></div>
+                        <div class="radar-ring ring-three"></div>
+                        <div class="radar-ring ring-four"></div>
+                        <div class="radar-cross horizontal"></div>
+                        <div class="radar-cross vertical"></div>
+                        <div class="radar-sweep"></div>
+                        <div class="radar-center"></div>
+                        <span class="radar-point point-one"></span>
+                        <span class="radar-point point-two"></span>
+                        <span class="radar-point point-three"></span>
+                    </div>
+                    <div class="radar-label radar-n">N</div>
+                    <div class="radar-label radar-e">E</div>
+                    <div class="radar-label radar-s">S</div>
+                    <div class="radar-label radar-w">W</div>
+                    <div class="radar-caption">ATMOSPHERIC SCAN</div>
+                </div>
+
+                <div class="radar-bottom">
+                    <span>RADAR SWEEP</span>
+                    <span class="radar-animation-label">ANIMATION ACTIVE</span>
+                </div>
+            </article>
+
+            <article class="panel intelligence-panel" id="analytics-section">
+                <div class="panel-heading">
+                    <div>
+                        <div class="panel-kicker">04 / WEATHER INTELLIGENCE</div>
+                        <h2>Atmospheric Analysis</h2>
+                    </div>
+                    <span class="analysis-icon">⌁</span>
+                </div>
+
+                <div class="analysis-item">
+                    <div class="analysis-heading">
+                        <span>Precipitation</span>
+                        <strong id="precipitation">-- mm</strong>
+                    </div>
+                    <div class="analysis-track">
+                        <span id="precipitationBar"></span>
+                    </div>
+                </div>
+
+                <div class="analysis-item">
+                    <div class="analysis-heading">
+                        <span>UV / Solar exposure</span>
+                        <strong id="uvIndex">--</strong>
+                    </div>
+                    <div class="analysis-track">
+                        <span id="uvBar"></span>
+                    </div>
+                </div>
+
+                <div class="analysis-item">
+                    <div class="analysis-heading">
+                        <span>Visibility</span>
+                        <strong id="visibility">-- km</strong>
+                    </div>
+                    <div class="analysis-track">
+                        <span id="visibilityBar"></span>
+                    </div>
+                </div>
+
+                <div class="sun-info">
+                    <div>
+                        <span>☀ SUNRISE</span>
+                        <strong id="sunrise">--:--</strong>
+                    </div>
+                    <div>
+                        <span>☾ SUNSET</span>
+                        <strong id="sunset">--:--</strong>
+                    </div>
+                </div>
+            </article>
+        </section>
+
+        <!-- FORECAST -->
+        <section class="panel forecast-panel" id="forecast-section">
+            <div class="panel-heading">
+                <div>
+                    <div class="panel-kicker">05 / TEMPORAL FORECAST</div>
+                    <h2>Hourly Forecast</h2>
+                </div>
+                <span class="forecast-note">NEXT 24 HOURS</span>
+            </div>
+
+            <div class="forecast-list" id="forecastList">
+                <div class="forecast-placeholder">Hourly forecast will appear here.</div>
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="main-footer">
+            <span>STRATOS WEATHER INTELLIGENCE</span>
+            <span>POWERED BY OPEN-METEO · MAP DATA © OPENSTREETMAP</span>
+        </footer>
+
+    </main>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="js/script.js"></script>
+</body>
+</html>
